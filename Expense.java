@@ -86,4 +86,19 @@ public abstract class Expense {
     }
 
     public abstract Map<User, BigDecimal> calculateShares();
+
+    /**
+     * Returns "EQUAL", "EXACT" or "PERCENTAGE".
+     * FileManager saves this so it knows which kind of expense to rebuild.
+     */
+    public abstract String getSplitType();
+
+    /**
+     * Returns the numbers that were typed in when the expense was created:
+     * each person's amount (EXACT) or each person's percentage (PERCENTAGE).
+     * An equal split has no extra numbers, so the default is an empty map.
+     */
+    public Map<User, BigDecimal> getSplitDetails() {
+        return Collections.emptyMap();
+    }
 }

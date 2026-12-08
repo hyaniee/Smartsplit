@@ -66,4 +66,14 @@ public class ExactExpense extends Expense {
     public Map<User, BigDecimal> calculateShares() {
         return exactShares;
     }
+
+    @Override
+    public String getSplitType() {
+        return "EXACT";
+    }
+
+    @Override
+    public Map<User, BigDecimal> getSplitDetails() {
+        return exactShares;
+    }
 }

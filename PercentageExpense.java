@@ -136,4 +136,14 @@ public class PercentageExpense extends Expense {
 
         return Collections.unmodifiableMap(finalShares);
     }
+
+    @Override
+    public String getSplitType() {
+        return "PERCENTAGE";
+    }
+
+    @Override
+    public Map<User, BigDecimal> getSplitDetails() {
+        return percentages;
+    }
 }

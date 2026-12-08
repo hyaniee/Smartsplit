@@ -50,4 +50,9 @@ public class EqualExpense extends Expense {
 
         return Collections.unmodifiableMap(shares);
     }
+
+    @Override
+    public String getSplitType() {
+        return "EQUAL";
+    }
 }
