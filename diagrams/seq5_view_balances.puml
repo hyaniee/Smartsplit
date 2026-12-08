@@ -1,0 +1,31 @@
+@startuml seq5
+title Sequence Diagram 5: View Group Balances
+
+actor User
+participant "ctrl : CLIController" as ctrl
+participant "iv : InputValidator" as iv
+participant "grp : Group" as grp
+
+User -> ctrl : requestViewBalances(groupId)
+activate ctrl
+ctrl -> iv : validateId(groupId)
+activate iv
+iv --> ctrl : isValid
+deactivate iv
+
+alt Invalid group ID
+  ctrl --> User : displayErrorMessage()
+else Valid group ID
+  ctrl -> ctrl : findGroup(groupId)
+  alt Group not found
+    ctrl --> User : displayGroupNotFoundMessage()
+  else Group found
+    ctrl -> grp : calculateNetBalances()
+    activate grp
+    grp --> ctrl : netBalances : Map<User, BigDecimal>
+    deactivate grp
+    ctrl --> User : displayGroupBalances(netBalances)
+  end
+end
+deactivate ctrl
+@enduml

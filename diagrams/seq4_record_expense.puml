@@ -1,0 +1,56 @@
+@startuml seq4
+title Sequence Diagram 4: Record Expense
+
+actor User
+participant "ctrl : CLIController" as ctrl
+participant "iv : InputValidator" as iv
+participant "factory : ExpenseFactory" as factory
+participant "exp : Expense" as exp
+participant "grp : Group" as grp
+participant "fm : FileManager" as fm
+
+User -> ctrl : enterExpenseDetails(groupId, payerId, amount,\nparticipantIds, splitType, splitDetails, category, description)
+activate ctrl
+ctrl -> iv : validateExpenseInput(...)
+activate iv
+iv --> ctrl : isValid
+deactivate iv
+
+alt Invalid input or split details
+  ctrl --> User : displayErrorMessage()
+else Valid input
+  ctrl -> ctrl : findGroup(groupId)
+  alt Group not found
+    ctrl --> User : displayGroupNotFoundMessage()
+  else Group found
+    ctrl -> ctrl : resolveUsers(payerId, participantIds)
+    alt Payer or participant not found
+      ctrl --> User : displayUserNotFoundMessage()
+    else All users found
+      ctrl -> ctrl : generateExpenseId()
+      ctrl -> factory : createExpense(splitType, expenseId,\namount, payer, participants,\ncategory, description, splitDetails)
+      activate factory
+      alt splitType == EQUAL
+        note right of factory : new EqualExpense(...)
+      else splitType == EXACT
+        note right of factory : new ExactExpense(...)
+      else splitType == PERCENTAGE
+        note right of factory : new PercentageExpense(...)
+      end
+      create exp
+      factory -> exp : <<create>>
+      factory --> ctrl : exp
+      deactivate factory
+      ctrl -> grp : addExpense(exp)
+      activate grp
+      deactivate grp
+      ctrl -> fm : saveAll(users, groups)
+      activate fm
+      fm --> ctrl
+      deactivate fm
+      ctrl --> User : displayExpenseConfirmation()
+    end
+  end
+end
+deactivate ctrl
+@enduml

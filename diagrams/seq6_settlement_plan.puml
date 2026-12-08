@@ -1,0 +1,43 @@
+@startuml seq6
+title Sequence Diagram 6: View Simplified Debt Settlement Plan
+
+actor User
+participant "ctrl : CLIController" as ctrl
+participant "iv : InputValidator" as iv
+participant "grp : Group" as grp
+participant "strategy : GreedyDebtSimplifier" as strategy
+
+User -> ctrl : requestViewSettlementPlan(groupId)
+activate ctrl
+ctrl -> iv : validateId(groupId)
+activate iv
+iv --> ctrl : isValid
+deactivate iv
+
+alt Invalid group ID
+  ctrl --> User : displayErrorMessage()
+else Valid group ID
+  ctrl -> ctrl : findGroup(groupId)
+  alt Group not found
+    ctrl --> User : displayGroupNotFoundMessage()
+  else Group found
+    ctrl -> grp : calculateNetBalances()
+    activate grp
+    grp --> ctrl : netBalances : Map<User, BigDecimal>
+    deactivate grp
+    ctrl -> ctrl : createStrategy()
+    note right of ctrl
+      Concrete strategy:
+      GreedyDebtSimplifier
+      Reference type:
+      DebtSimplificationStrategy
+    end note
+    ctrl -> strategy : simplifyDebts(netBalances)
+    activate strategy
+    strategy --> ctrl : transactions : List<DebtTransaction>
+    deactivate strategy
+    ctrl --> User : displaySettlementPlan(transactions)
+  end
+end
+deactivate ctrl
+@enduml
