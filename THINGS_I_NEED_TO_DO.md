@@ -20,7 +20,7 @@ It works fully offline: **no online account or database**. Data is stored in loc
 - [x] `ExpenseFactory`: `createExpense("EQUAL" | "EXACT" | "PERCENTAGE", ...)` (**Factory pattern**)
 - [x] `DebtSimplificationStrategy` + `GreedyDebtSimplifier` → `List<DebtTransaction>` (**Strategy pattern**)
 - [x] Use case diagram (`diagrams/usecase_gpt2.png`) and 8 sequence diagrams (`diagrams/seq1–8.png`)
-- [ ] No `main` method yet, so the program can't run until I build the CLI
+- [x] No `main` method yet. **Done:** `Main` + `CLIController` added by Member 2
 - [ ] **Use case descriptions** are a deliverable but aren't in the repo yet. Ask Member 1 about them.
 
 All existing code compiles (`javac *.java`).
@@ -30,25 +30,25 @@ All existing code compiles (`javac *.java`).
 ## My tasks, in suggested order
 
 ### 1. Review the initial UML diagrams
-- [ ] Look through `diagrams/usecase_gpt2.png` and `diagrams/seq1.png`–`seq8.png`
-- [ ] Check that the method names and flows match the actual code
-- [ ] Write down anything that's missing or wrong and send it to Member 1
+- [x] Look through `diagrams/usecase_gpt2.png` and `diagrams/seq1.png`–`seq8.png`
+- [x] Check that the method names and flows match the actual code
+- [x] Write down anything that's missing or wrong and send it to Member 1
 
 ### 2. Raise a problem with Member 1 (needed before persistence)
 `FileManager` can't fully save and reload expenses with the current classes:
-- [ ] Nothing tells you which **split type** an expense uses. Suggest adding `getSplitType()` to `Expense` (or I use `instanceof`)
-- [ ] `ExactExpense` and `PercentageExpense` don't expose their **split details** (each person's amount or %). They need getters such as `getSplitDetails()`
-- [ ] Agree on who adds these (them or me)
+- [x] Nothing tells you which **split type** an expense uses. Suggest adding `getSplitType()` to `Expense` (or I use `instanceof`)
+- [x] `ExactExpense` and `PercentageExpense` don't expose their **split details** (each person's amount or %). They need getters such as `getSplitDetails()`
+- [x] Agree on who adds these (them or me)
 
 ### 3. `FileManager`: local persistence
 Proposal: *"Save users, groups, and expenses to CSV or JSON files and reload them when the program starts."*
-- [ ] Choose a format: **CSV** (no extra libraries, easier) or JSON
-- [ ] Save **users**
-- [ ] Save **groups** and their member lists
-- [ ] Save **expenses**: id, group, amount, payer, participants, category, description, split type, split details
-- [ ] Load everything **automatically when the program starts**
-- [ ] Rebuild expenses through `ExpenseFactory`, not by calling the subclass constructors directly
-- [ ] Handle missing, empty or corrupted files without crashing (start with empty data and show a warning)
+- [x] Choose a format: **CSV** (no extra libraries, easier) or JSON
+- [x] Save **users**
+- [x] Save **groups** and their member lists
+- [x] Save **expenses**: id, group, amount, payer, participants, category, description, split type, split details
+- [x] Load everything **automatically when the program starts**
+- [x] Rebuild expenses through `ExpenseFactory`, not by calling the subclass constructors directly
+- [x] Handle missing, empty or corrupted files without crashing (start with empty data and show a warning)
 
 ### 4. `ReportGenerator`: history and reporting
 Proposal: *"View past expenses, filter by category, print spending and balance summaries, and export a text report."*
@@ -64,23 +64,23 @@ Proposal: *"View past expenses, filter by category, print spending and balance s
 
 ### 5. Input validation and error handling
 Proposal: *"Validate totals and handle rounding to the nearest cent."*
-- [ ] Safe input for menu choices, integers, and money amounts (`BigDecimal`)
-- [ ] Re-prompt on bad input instead of crashing (letters where a number is expected, negative amounts, blank names)
-- [ ] Check that user and group IDs exist, and reject duplicate IDs
-- [ ] **Exact split:** amounts must add up to the expense total
-- [ ] **Percentage split:** percentages must add up to 100
-- [ ] Payer and participants must be members of the group
-- [ ] Catch the `IllegalArgumentException`s thrown by the core classes and show their messages to the user
+- [x] Safe input for menu choices, integers, and money amounts (`BigDecimal`)
+- [x] Re-prompt on bad input instead of crashing (letters where a number is expected, negative amounts, blank names)
+- [x] Check that user and group IDs exist, and reject duplicate IDs
+- [x] **Exact split:** amounts must add up to the expense total
+- [x] **Percentage split:** percentages must add up to 100
+- [x] Payer and participants must be members of the group
+- [x] Catch the `IllegalArgumentException`s thrown by the core classes and show their messages to the user
 
 ### 6. `CLIController` + `Main`: the command-line menu
 The menu should cover every planned feature:
-- [ ] **User and group management:** create a user, create a group, add an existing user to a group
-- [ ] **Expense splitting:** add an expense with a category and choose an equal, exact or percentage split
-- [ ] **Balances:** view net balances, view suggested repayments (debt simplification)
-- [ ] **History and reports:** view history, filter by category, print summaries, export a report
-- [ ] **Persistence:** save (and/or auto-save on exit); data loads on startup
-- [ ] Exit
-- [ ] `Main` class with `public static void main(String[] args)` that starts the `CLIController`
+- [x] **User and group management:** create a user, create a group, add an existing user to a group
+- [x] **Expense splitting:** add an expense with a category and choose an equal, exact or percentage split
+- [x] **Balances:** view net balances, view suggested repayments (debt simplification)
+- [ ] **History and reports:** view history, filter by category, print summaries, export a report *(history done in CLI; filter, summaries and export wait for ReportGenerator)*
+- [x] **Persistence:** save (and/or auto-save on exit); data loads on startup
+- [x] Exit
+- [x] `Main` class with `public static void main(String[] args)` that starts the `CLIController`
 
 ### 7. `DemoDataInitializer`: demonstration data
 - [ ] Create sample users (e.g. 3–4 roommates or travel friends)
@@ -95,11 +95,11 @@ The menu should cover every planned feature:
 - [ ] Save it in `diagrams/`
 
 ### 9. Testing (my area)
-- [ ] Save → quit → restart → data loads correctly
-- [ ] Load with missing or corrupted files
+- [x] Save → quit → restart → data loads correctly
+- [x] Load with missing or corrupted files
 - [ ] Each CLI workflow from start to finish (create user → group → add members → add expenses → balances → settle → report)
-- [ ] Bad input at every prompt
-- [ ] Rounding cases (e.g. $10.00 split 3 ways)
+- [x] Bad input at every prompt
+- [x] Rounding cases (e.g. $10.00 split 3 ways)
 
 ---
 

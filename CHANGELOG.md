@@ -85,5 +85,31 @@ Both bugs were found by testing FileManager, and both fixes were re-tested.
 
 ---
 
+## 2026-12-08: Team Member 2: Command-line menu and input validation
+The program can now be run: `javac *.java` then `java Main`.
+
+**New: `InputValidator`**
+- `validateUserDetails`, `validateGroupDetails`, `validateIds`, `validateId`, `validateExpenseInput`, named as in the sequence diagrams. Each returns true/false, and `getErrorMessage()` says why it failed.
+- IDs follow the same rule as `User.isValidUserId()`. Names, categories and descriptions can't be empty (max 50 characters).
+- Exact split: amounts must add up to the total. Percentage split: percentages must add up to 100.
+- `parseAmount`, `parseMoney`, `parsePercentage` turn typed text into numbers. They accept `12`, `12.50`, `$12.50`, `50%` and reject `abc`, `-5`, `12.345` and `1e9`.
+
+**New: `CLIController`**
+- Menu options 1–7 follow sequence diagrams 1–7: create user, create group, add user to group, record expense, view balances, view settlement plan (through the `DebtSimplificationStrategy` interface), and view expense history.
+- Option 8, "List users and groups", is extra (not in the diagrams). It helps users find the IDs to type.
+- Data is loaded at startup and saved after every change. A failed save shows an error instead of crashing.
+- Bad numbers, unknown users, payers or participants who aren't in the group, and people listed twice are asked for again straight away.
+- Expense IDs are generated per group (`e1`, `e2`, ...).
+
+**New: `Main`**: starts the CLI with `new FileManager("data")`.
+
+**Differences from the diagrams** (update seq 4 / the use case diagram later)
+- Seq 4: the payer is looked up with `findUser(payerId)` and participants with `resolveUsers(participantIds)`. Membership is checked as soon as they're typed, not only at the end.
+- Option 8 "List users and groups" is not a use case yet.
+
+**Not done yet** (needs `ReportGenerator` / `DemoDataInitializer`): category filter, summary report, text export, demo data.
+
+---
+
 ## Still to do
-See `THINGS_I_NEED_TO_DO.md`. Next up: `InputValidator`, `CLIController` + `Main`, `ReportGenerator`, `DemoDataInitializer`, the complete class diagram, and regenerating the diagram images.
+See `THINGS_I_NEED_TO_DO.md`. Next up: `ReportGenerator` (category filter, summary, export), `DemoDataInitializer`, the complete class diagram, updating seq 4, and regenerating the diagram images.
