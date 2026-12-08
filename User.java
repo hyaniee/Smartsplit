@@ -15,8 +15,20 @@ public class User {
             throw new IllegalArgumentException("Name cannot be empty.");
         }
 
+        // FileManager joins user IDs with ";" and "=" inside one CSV column
+        // (e.g. "u1;u2" and "u1=60;u2=40"), so IDs may only use safe characters.
+        if (!isValidUserId(userId.trim())) {
+            throw new IllegalArgumentException(
+                    "User ID can only contain letters, numbers, '_' and '-'.");
+        }
+
         this.userId = userId.trim();
         this.name = name.trim();
+    }
+
+    /** Letters, numbers, '_' and '-' only. InputValidator can reuse this. */
+    public static boolean isValidUserId(String userId) {
+        return userId != null && userId.matches("[A-Za-z0-9_-]+");
     }
 
     public String getUserId() {

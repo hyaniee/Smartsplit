@@ -4,6 +4,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -41,8 +44,19 @@ public class FileManager {
     private static final String LIST_SEPARATOR = ";";
     private static final String PAIR_SEPARATOR = "=";
 
+    private static final DateTimeFormatter BACKUP_TIME_FORMAT =
+            DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+
     private final Path dataFolder;
     private final ExpenseFactory expenseFactory;
+
+    // True if the last load skipped anything. In that case the files on disk
+    // hold data that is NOT in memory, so saving would delete it for good.
+    private boolean loadHadProblems = false;
+
+    // Makes sure we back up the original files only once, before the first
+    // save. Later saves must not replace that backup with the smaller data.
+    private boolean backupDone = false;
 
     public FileManager(String dataFolderName) {
         if (dataFolderName == null || dataFolderName.trim().isEmpty()) {
@@ -62,6 +76,11 @@ public class FileManager {
      */
     public void saveAll(List<User> users, List<Group> groups) throws IOException {
         Files.createDirectories(dataFolder);
+
+        if (loadHadProblems && !backupDone) {
+            backUpOriginalFiles();
+        }
+
         saveUsers(users);
         saveGroups(groups);
         saveExpenses(groups);
@@ -113,14 +132,49 @@ public class FileManager {
         writeLines(EXPENSES_FILE, lines);
     }
 
+    /**
+     * Copies the current CSV files into a new folder such as
+     * data/backup-20261208-153000/ so the skipped data can be fixed by hand.
+     * If the copy fails we throw, and saveAll stops before overwriting anything.
+     */
+    private void backUpOriginalFiles() throws IOException {
+        Path backupFolder = dataFolder.resolve(
+                "backup-" + LocalDateTime.now().format(BACKUP_TIME_FORMAT));
+        Files.createDirectories(backupFolder);
+
+        for (String fileName : new String[] {USERS_FILE, GROUPS_FILE, EXPENSES_FILE}) {
+            Path original = dataFolder.resolve(fileName);
+            if (Files.exists(original)) {
+                Files.copy(original, backupFolder.resolve(fileName),
+                        StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+
+        backupDone = true;
+        System.out.println("Some saved data could not be loaded earlier. "
+                + "The original files were backed up to " + backupFolder);
+    }
+
+    /**
+     * True if the last load skipped any data. The CLI can use this to
+     * tell the user that a backup will be made on the next save.
+     */
+    public boolean hadLoadProblems() {
+        return loadHadProblems;
+    }
+
     // =====================================================================
     // LOADING
     // =====================================================================
 
     /**
      * Reads users.csv. Returns an empty list if the file does not exist yet.
+     * Call this first, then loadGroups(users). This starts a new load.
      */
     public List<User> loadUsers() {
+        loadHadProblems = false;
+        backupDone = false;
+
         List<User> users = new ArrayList<>();
         Map<String, User> seenIds = new LinkedHashMap<>();
 
@@ -223,6 +277,11 @@ public class FileManager {
             }
         }
 
+        if (loadHadProblems) {
+            System.out.println("Note: the data above was skipped. Your original "
+                    + "files will be backed up before the next save.");
+        }
+
         return groups;
     }
 
@@ -254,6 +313,7 @@ public class FileManager {
         try {
             lines = Files.readAllLines(file, StandardCharsets.UTF_8);
         } catch (IOException e) {
+            loadHadProblems = true;
             System.out.println("Warning: could not read " + fileName
                     + " (" + e.getMessage() + "). Starting without that data.");
             return rows;
@@ -278,6 +338,7 @@ public class FileManager {
                 rows.add(columns.toArray(new String[0]));
 
             } catch (IllegalArgumentException e) {
+                loadHadProblems = true;
                 // i is the index in the file, and people count lines from 1.
                 System.out.println("Warning: skipped line " + (i + 1) + " of "
                         + fileName + ": " + e.getMessage());
@@ -289,6 +350,7 @@ public class FileManager {
 
     /** row[0] is always the ID, which tells the user which record was skipped. */
     private void warnBadRow(String fileName, String[] row, String reason) {
+        loadHadProblems = true;
         System.out.println("Warning: skipped \"" + row[0] + "\" in "
                 + fileName + ": " + reason);
     }
