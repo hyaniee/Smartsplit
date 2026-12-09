@@ -48,7 +48,7 @@ Reviewed Member 1's diagrams against the code and the proposal, and rewrote them
   - Category filtering, summaries and text-report export moved to `ReportGenerator`.
   - The use case diagram gains **Save Data** and **Load Demo Data**. Storage format is CSV.
 - Full list of diagram changes, and the methods they require: see `diagrams/CHANGES.md`.
-- Images have **not** been regenerated yet. The `.png` files are still Member 1's originals. When rendered, all 8 sequence `.puml` files will overwrite `seq1.png` … `seq8.png`, because each starts with `@startuml seqN`. `usecase.puml` creates a new `usecase.png`, and `usecase_gpt2.png` stays.
+- Images have **not** been regenerated yet. The `.png` files are still Member 1's originals. When rendered, all 8 sequence `.puml` files will overwrite `seq1.png` … `seq8.png`, because each starts with `@startuml seqN`. `usecase.puml` (`@startuml usecase`) will also overwrite `usecase.png` (Member 1 renamed `usecase_gpt2.png` to `usecase.png`; see below).
 
 ---
 
@@ -108,6 +108,14 @@ The program can now be run: `javac *.java` then `java Main`.
 - Option 8 "List users and groups" is not a use case yet.
 
 **Not done yet** (needs `ReportGenerator` / `DemoDataInitializer`): category filter, summary report, text export, demo data.
+
+---
+
+## 2026-12-08: Team Member 1: Renamed use case image
+Commit `2d05aaa`
+
+- Renamed `diagrams/usecase_gpt2.png` to `diagrams/usecase.png`.
+- Note: `diagrams/usecase.puml` starts with `@startuml usecase`, so rendering it will now **overwrite** this image. Agree on which version to keep before rendering.
 
 ---
 
