@@ -24,6 +24,7 @@ import java.util.Scanner;
  *   7 View expense history   -> seq 7  requestViewExpenseHistory()
  *   8 Summary report         -> seq 8  requestGenerateSummaryReport()
  *   9 List users and groups  -> extra, helps users find IDs to type
+ *  10 Load demo data         -> use case "Load Demo Data"
  *
  * Data is saved after every change (fm.saveAll) and loaded at startup.
  */
@@ -85,6 +86,7 @@ public class CLIController {
                     case "7": requestViewExpenseHistory(); break;
                     case "8": requestGenerateSummaryReport(); break;
                     case "9": listUsersAndGroups(); break;
+                    case "10": loadDemoData(); break;
                     case "0": running = false; break;
                     default:
                         displayErrorMessage("Please type a number from the menu.");
@@ -110,6 +112,7 @@ public class CLIController {
         System.out.println(" 7. View expense history");
         System.out.println(" 8. Summary report (and export)");
         System.out.println(" 9. List users and groups");
+        System.out.println("10. Load demo data");
         System.out.println(" 0. Exit");
         System.out.println("--------------------------------------");
     }
@@ -508,6 +511,32 @@ public class CLIController {
             System.out.println("  " + group.getGroupId() + "  " + group.getGroupName()
                     + "  (" + group.getMembers().size() + " member(s), "
                     + group.getExpenses().size() + " expense(s))");
+        }
+    }
+
+    // =====================================================================
+    // LOAD DEMO DATA (use case "Load Demo Data")
+    // =====================================================================
+
+    private void loadDemoData() {
+        System.out.println("-- Load demo data --");
+        try {
+            DemoDataInitializer demo = new DemoDataInitializer();
+            demo.addDemoData(users, groups); // adds nothing if any ID is taken
+            save();
+
+            System.out.println("Added " + demo.getDemoUsers().size() + " users: "
+                    + describeUsers(demo.getDemoUsers()));
+            for (Group group : demo.getDemoGroups()) {
+                System.out.println("Added group " + group.getGroupName()
+                        + " (ID: " + group.getGroupId() + ") with "
+                        + group.getMembers().size() + " members and "
+                        + group.getExpenses().size() + " expenses.");
+            }
+            System.out.println("Try option 5, 6, 7 or 8 with group ID \"apt\" or \"trip\".");
+
+        } catch (IllegalStateException e) {
+            displayErrorMessage(e.getMessage());
         }
     }
 

@@ -143,5 +143,21 @@ Commit `2d05aaa`
 
 ---
 
+## 2026-12-08: Team Member 2: Demo data (DemoDataInitializer)
+
+**New: `DemoDataInitializer`** (use case "Load Demo Data")
+- 4 users: `alice`, `bob`, `chen`, `dana`.
+- Group `apt` "Roommates" (alice, bob, chen), 5 expenses: rent (exact), groceries ($100 split 3 ways, which shows rounding), electricity (percentage), internet (equal), and pizza shared by 2 of the 3.
+- Group `trip` "Spring Break Trip" (all 4), 5 expenses: hotel (equal), taxi ($45.50 split 4 ways, rounding), dinner (exact), concert for 3 of the 4 (percentage), and breakfast (equal).
+- Categories repeat (Food, Utilities) so the category filter has something to show.
+- Every expense is built through `ExpenseFactory`.
+- All or nothing: if any demo ID already exists, nothing is added, and the message lists which IDs clash. If the demo is already loaded, it says so.
+
+**Changed: `CLIController`**: new option 10, "Load demo data". It saves straight away.
+
+**Checked by hand:** the Roommates balances are Alice +$1438.41, Bob −$749.08, Chen −$689.33. The Trip balances are Alice −$127.98, Bob −$228.28, Chen −$118.87, Dana +$475.13. The program shows exactly these.
+
+---
+
 ## Still to do
-See `THINGS_I_NEED_TO_DO.md`. Next up: `DemoDataInitializer`, the complete class diagram, updating seq 4, 7 and 8 and the use case diagram, and regenerating the diagram images.
+See `THINGS_I_NEED_TO_DO.md`. Next up: the complete class diagram, updating seq 4, 7 and 8 and the use case diagram, and regenerating the diagram images.

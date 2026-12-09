@@ -83,10 +83,10 @@ The menu should cover every planned feature:
 - [x] `Main` class with `public static void main(String[] args)` that starts the `CLIController`
 
 ### 7. `DemoDataInitializer`: demonstration data
-- [ ] Create sample users (e.g. 3–4 roommates or travel friends)
-- [ ] Create a sample group with at least one **equal**, one **exact**, and one **percentage** expense
-- [ ] Use several categories so the category filter has something to show
-- [ ] Add a menu option (or startup choice) to load the demo data for our presentation
+- [x] Create sample users (e.g. 3–4 roommates or travel friends)
+- [x] Create a sample group with at least one **equal**, one **exact**, and one **percentage** expense
+- [x] Use several categories so the category filter has something to show
+- [x] Add a menu option (or startup choice) to load the demo data for our presentation
 
 ### 8. Complete class diagram
 - [ ] Include **all** classes: Member 1's core classes plus mine (`CLIController`, `InputValidator`, `FileManager`, `ReportGenerator`, `DemoDataInitializer`, `Main`)
