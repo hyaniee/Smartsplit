@@ -177,5 +177,15 @@ Commit `2d05aaa`
 
 ---
 
+## 2026-12-09: Team Member 2: Check the split straight away when recording an expense
+
+- Problem: if exact amounts didn't add up to the total, or percentages didn't add up to 100, the error only appeared after the category and description were typed. Then the whole expense was thrown away and had to be typed again.
+- New: `InputValidator.validateSplit(amount, participantIds, splitType, splitDetails)` checks only the split. `validateExpenseInput` now uses it, so the rules live in one place.
+- Changed: `CLIController` (option 4) checks the split as soon as it is typed. If it's wrong, it shows why and asks for the split type and values again. The amount, payer and participants are kept.
+- `diagrams/class_diagram.puml`: added `validateSplit` to `InputValidator`. Seq 4 should show this check when the diagrams are updated.
+- Tested: 33.33% × 3 (99.99%) is asked again, exact amounts adding up to $9.00 on a $10.00 expense are asked again, and 33.33 / 33.33 / 33.34 is accepted ($3.33 / $3.33 / $3.34).
+
+---
+
 ## Still to do
 See `THINGS_I_NEED_TO_DO.md`. Next up: rendering the class diagram, updating seq 4, 7 and 8 and the use case diagram, and regenerating the diagram images.

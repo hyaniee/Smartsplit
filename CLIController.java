@@ -231,8 +231,19 @@ public class CLIController {
         String payerId = readPayerId(group);
         List<String> participantIds = readParticipantIds(group);
 
-        String splitType = readSplitType();
-        Map<String, BigDecimal> splitDetails = readSplitDetails(splitType, participantIds);
+        // Check the split as soon as it is typed, and ask again if the
+        // amounts or percentages don't add up, so nothing else is lost.
+        String splitType;
+        Map<String, BigDecimal> splitDetails;
+        while (true) {
+            splitType = readSplitType();
+            splitDetails = readSplitDetails(splitType, participantIds);
+            if (iv.validateSplit(amount, participantIds, splitType, splitDetails)) {
+                break;
+            }
+            displayErrorMessage(iv.getErrorMessage());
+            System.out.println("Please enter the split again.");
+        }
 
         String category = readLine("Category (e.g. Food, Rent, Travel): ");
         String description = readLine("Description: ");

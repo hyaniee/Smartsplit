@@ -114,6 +114,26 @@ public class InputValidator {
             return false;
         }
 
+        return validateSplit(amount, participantIds, splitType, splitDetails);
+    }
+
+    /**
+     * Seq 4: checks only the split, so the CLI can ask for it again straight
+     * after it is typed (before category and description).
+     * EXACT amounts must add up to the total; PERCENTAGE values to 100.
+     */
+    public boolean validateSplit(BigDecimal amount,
+                                 List<String> participantIds,
+                                 String splitType,
+                                 Map<String, BigDecimal> splitDetails) {
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return fail("Amount must be greater than 0.");
+        }
+        if (!validateParticipantIds(participantIds)) {
+            return false;
+        }
+
         String type = splitType == null ? "" : splitType.trim().toUpperCase(Locale.ROOT);
 
         switch (type) {

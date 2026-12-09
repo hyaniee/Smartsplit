@@ -158,6 +158,7 @@ package "CLI, persistence and reports" {
     + validateIds(groupId : String, userId : String) : boolean
     + validateId(id : String) : boolean
     + validateExpenseInput(amount, payerId, participantIds, splitType, splitDetails, category, description) : boolean
+    + validateSplit(amount, participantIds, splitType, splitDetails) : boolean
     + parseAmount(text : String) : BigDecimal
     + parseMoney(text : String) : BigDecimal
     + parsePercentage(text : String) : BigDecimal
