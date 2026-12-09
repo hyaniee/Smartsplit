@@ -159,5 +159,23 @@ Commit `2d05aaa`
 
 ---
 
+## 2026-12-08: Team Member 2: Class diagram
+
+**New: `diagrams/class_diagram.puml`**
+- All 16 classes in two packages: "Core logic" and "CLI, persistence and reports".
+- Shows all instance fields and every public method. For `CLIController`, it also shows the private methods the sequence diagrams use (`findUser`, `findGroup`, `resolveUsers`, `generateExpenseId`, `createStrategy`, `save`).
+- Left out to keep it readable: constants, small input and formatting helpers, the individual `display...()` methods, and Java's automatic default constructors. A note on the diagram says so.
+- Relationships:
+  - Inheritance: `Expense` → 3 subclasses. Interface: `GreedyDebtSimplifier` implements `DebtSimplificationStrategy`.
+  - Composition: a `Group` owns its `Expense`s. Aggregation: `Group` → `User` members, and `CLIController` → `users` / `groups`.
+  - Associations with multiplicities, e.g. payer `1`, participants `1..*`.
+  - Dependencies such as `<<creates>>`.
+- Notes label the **Factory** and **Strategy** patterns.
+- Renders to `class_diagram.png`, so it doesn't overwrite any existing image.
+- Uses `!pragma layout smetana` so it renders without Graphviz.
+- **Not rendered yet** (PlantUML isn't installed). The syntax was checked by hand, and a script confirmed every class and written public method in the code appears in the diagram.
+
+---
+
 ## Still to do
-See `THINGS_I_NEED_TO_DO.md`. Next up: the complete class diagram, updating seq 4, 7 and 8 and the use case diagram, and regenerating the diagram images.
+See `THINGS_I_NEED_TO_DO.md`. Next up: rendering the class diagram, updating seq 4, 7 and 8 and the use case diagram, and regenerating the diagram images.

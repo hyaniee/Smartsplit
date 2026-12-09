@@ -89,10 +89,11 @@ The menu should cover every planned feature:
 - [x] Add a menu option (or startup choice) to load the demo data for our presentation
 
 ### 8. Complete class diagram
-- [ ] Include **all** classes: Member 1's core classes plus mine (`CLIController`, `InputValidator`, `FileManager`, `ReportGenerator`, `DemoDataInitializer`, `Main`)
-- [ ] Show inheritance (`Expense` → 3 subclasses), the interface (`DebtSimplificationStrategy`), associations, and multiplicities
-- [ ] Label the **Factory** and **Strategy** patterns
-- [ ] Save it in `diagrams/`
+- [x] Include **all** classes: Member 1's core classes plus mine (`CLIController`, `InputValidator`, `FileManager`, `ReportGenerator`, `DemoDataInitializer`, `Main`)
+- [x] Show inheritance (`Expense` → 3 subclasses), the interface (`DebtSimplificationStrategy`), associations, and multiplicities
+- [x] Label the **Factory** and **Strategy** patterns
+- [x] Save it in `diagrams/`
+- [ ] Render it to an image and check the layout *(PlantUML isn't installed yet)*
 
 ### 9. Testing (my area)
 - [x] Save → quit → restart → data loads correctly
