@@ -26,5 +26,8 @@ replay_pid*
 # SmartSplit saved data (CSV files and backup folders created by FileManager)
 /data/
 
+# Text reports exported by ReportGenerator
+/reports/
+
 # macOS Finder files
 .DS_Store

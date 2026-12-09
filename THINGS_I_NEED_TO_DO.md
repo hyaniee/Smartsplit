@@ -52,15 +52,15 @@ Proposal: *"Save users, groups, and expenses to CSV or JSON files and reload the
 
 ### 4. `ReportGenerator`: history and reporting
 Proposal: *"View past expenses, filter by category, print spending and balance summaries, and export a text report."*
-- [ ] **Expense history:** list all past expenses in a group
-- [ ] **Filter by category** (food, rent, travel, ...)
-- [ ] **Spending summary:** total per category and/or per person
-- [ ] **Balance summary:** each member's net balance from `group.calculateNetBalances()`
+- [x] **Expense history:** list all past expenses in a group
+- [x] **Filter by category** (food, rent, travel, ...)
+- [x] **Spending summary:** total per category and/or per person
+- [x] **Balance summary:** each member's net balance from `group.calculateNetBalances()`
   - positive = is owed money, negative = owes money
-- [ ] **Suggested repayments** from `GreedyDebtSimplifier.simplifyDebts(...)`
+- [ ] **Suggested repayments** from `GreedyDebtSimplifier.simplifyDebts(...)` *(not in the report: shown by menu option 6 instead, as in seq 8. Add to the report if we want it)*
   - Note in the output that the greedy algorithm **reduces** the number of transfers but is **not guaranteed to find the minimum**
-- [ ] **Export a text report** to a `.txt` file
-- [ ] Format all money to 2 decimal places (rounded to the nearest cent)
+- [x] **Export a text report** to a `.txt` file
+- [x] Format all money to 2 decimal places (rounded to the nearest cent)
 
 ### 5. Input validation and error handling
 Proposal: *"Validate totals and handle rounding to the nearest cent."*
@@ -77,7 +77,7 @@ The menu should cover every planned feature:
 - [x] **User and group management:** create a user, create a group, add an existing user to a group
 - [x] **Expense splitting:** add an expense with a category and choose an equal, exact or percentage split
 - [x] **Balances:** view net balances, view suggested repayments (debt simplification)
-- [ ] **History and reports:** view history, filter by category, print summaries, export a report *(history done in CLI; filter, summaries and export wait for ReportGenerator)*
+- [x] **History and reports:** view history, filter by category, print summaries, export a report
 - [x] **Persistence:** save (and/or auto-save on exit); data loads on startup
 - [x] Exit
 - [x] `Main` class with `public static void main(String[] args)` that starts the `CLIController`
@@ -97,7 +97,7 @@ The menu should cover every planned feature:
 ### 9. Testing (my area)
 - [x] Save → quit → restart → data loads correctly
 - [x] Load with missing or corrupted files
-- [ ] Each CLI workflow from start to finish (create user → group → add members → add expenses → balances → settle → report)
+- [x] Each CLI workflow from start to finish (create user → group → add members → add expenses → balances → settle → report)
 - [x] Bad input at every prompt
 - [x] Rounding cases (e.g. $10.00 split 3 ways)
 

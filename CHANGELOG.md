@@ -111,5 +111,29 @@ The program can now be run: `javac *.java` then `java Main`.
 
 ---
 
+## 2026-12-08: Team Member 2: Reports (ReportGenerator)
+
+**New: `ReportGenerator`**
+- `filterByCategory(expenses, category)` (seq 7). Upper/lower case doesn't matter, so "food" finds "Food".
+- `generateSummary(group)` (seq 8) returns the report as text:
+  - total spending, and spending by category
+  - for each person: what they paid, their share, and their net (Paid − Share)
+  - each member's balance
+- `exportTextReport(summaryReport, fileName)` (seq 8) writes `reports/<fileName>.txt`. File names may only use letters, numbers, `_` and `-`, so a report can't be written outside `reports/`.
+- Helpers: `getCategories(expenses)` lists the categories used, and `getReportPath(fileName)` says where a report would be saved.
+
+**Changed: `CLIController`**
+- Option 7 (expense history) now lists the categories and offers to filter by one.
+- New option 8, "Summary report (and export)". It offers to export, suggests a file name (`<groupId>-summary`), and asks before replacing an existing file.
+- "List users and groups" moved from option 8 to **option 9**, so options 1–8 match sequence diagrams 1–8.
+
+**Changed: `.gitignore`**: ignore `/reports/` (exported reports).
+
+**Differences from the diagrams** (update seq 7 / seq 8 later)
+- Seq 7: the CLI calls `rg.getCategories(expenses)` to show the choices before asking for a category.
+- Seq 8: the CLI calls `rg.getReportPath(fileName)` to check the name and ask before overwriting. `exportTextReport` returns the saved file's path.
+
+---
+
 ## Still to do
-See `THINGS_I_NEED_TO_DO.md`. Next up: `ReportGenerator` (category filter, summary, export), `DemoDataInitializer`, the complete class diagram, updating seq 4, and regenerating the diagram images.
+See `THINGS_I_NEED_TO_DO.md`. Next up: `DemoDataInitializer`, the complete class diagram, updating seq 4, 7 and 8 and the use case diagram, and regenerating the diagram images.

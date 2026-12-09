@@ -1,6 +1,8 @@
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -20,6 +22,8 @@ import java.util.Scanner;
  *   5 View balances          -> seq 5  requestViewBalances()
  *   6 View settlement plan   -> seq 6  requestViewSettlementPlan()
  *   7 View expense history   -> seq 7  requestViewExpenseHistory()
+ *   8 Summary report         -> seq 8  requestGenerateSummaryReport()
+ *   9 List users and groups  -> extra, helps users find IDs to type
  *
  * Data is saved after every change (fm.saveAll) and loaded at startup.
  */
@@ -29,6 +33,7 @@ public class CLIController {
     private final InputValidator iv;
     private final FileManager fm;
     private final ExpenseFactory factory;
+    private final ReportGenerator rg;
 
     // Everything is kept in memory while the program runs.
     private final List<User> users;
@@ -47,6 +52,7 @@ public class CLIController {
         this.scanner = scanner;
         this.iv = new InputValidator();
         this.factory = new ExpenseFactory();
+        this.rg = new ReportGenerator("reports");
 
         // Load saved data when the program starts.
         this.users = new ArrayList<>(fm.loadUsers());
@@ -77,7 +83,8 @@ public class CLIController {
                     case "5": requestViewBalances(); break;
                     case "6": requestViewSettlementPlan(); break;
                     case "7": requestViewExpenseHistory(); break;
-                    case "8": listUsersAndGroups(); break;
+                    case "8": requestGenerateSummaryReport(); break;
+                    case "9": listUsersAndGroups(); break;
                     case "0": running = false; break;
                     default:
                         displayErrorMessage("Please type a number from the menu.");
@@ -101,7 +108,8 @@ public class CLIController {
         System.out.println(" 5. View group balances");
         System.out.println(" 6. View settlement plan");
         System.out.println(" 7. View expense history");
-        System.out.println(" 8. List users and groups");
+        System.out.println(" 8. Summary report (and export)");
+        System.out.println(" 9. List users and groups");
         System.out.println(" 0. Exit");
         System.out.println("--------------------------------------");
     }
@@ -406,8 +414,7 @@ public class CLIController {
     }
 
     // =====================================================================
-    // SEQ 7: VIEW EXPENSE HISTORY
-    // (Category filtering will use ReportGenerator once it is written.)
+    // SEQ 7: VIEW EXPENSE HISTORY (+ optional filter by category)
     // =====================================================================
 
     private void requestViewExpenseHistory() {
@@ -416,7 +423,68 @@ public class CLIController {
         if (group == null) {
             return;
         }
-        displayExpenseHistory(group, group.getExpenses());
+
+        List<Expense> expenses = group.getExpenses();
+        displayExpenseHistory(group, expenses);
+        if (expenses.isEmpty()) {
+            return;
+        }
+
+        // opt: the user chooses to filter by category
+        System.out.println("Categories: " + String.join(", ", rg.getCategories(expenses)));
+        String category = readLine("Filter by category? Type one, or press Enter to skip: ");
+        if (category.isEmpty()) {
+            return;
+        }
+        displayFilteredExpenses(category, rg.filterByCategory(expenses, category));
+    }
+
+    // =====================================================================
+    // SEQ 8: SUMMARY REPORT (+ optional export to a text file)
+    // =====================================================================
+
+    private void requestGenerateSummaryReport() {
+        System.out.println("-- Summary report --");
+        Group group = askForGroup();
+        if (group == null) {
+            return;
+        }
+
+        String summaryReport = rg.generateSummary(group);
+        displaySummaryReport(summaryReport);
+
+        // opt: the user chooses to export the report
+        String answer = readLine("Export this report to a text file? (y/n): ");
+        if (!answer.equalsIgnoreCase("y") && !answer.equalsIgnoreCase("yes")) {
+            return;
+        }
+        requestExportTextReport(summaryReport, group);
+    }
+
+    private void requestExportTextReport(String summaryReport, Group group) {
+        String suggested = group.getGroupId() + "-summary";
+        String fileName = readLine("File name (press Enter for \"" + suggested + "\"): ");
+        if (fileName.isEmpty()) {
+            fileName = suggested;
+        }
+
+        try {
+            Path target = rg.getReportPath(fileName); // also checks the name
+            if (Files.exists(target)) {
+                String overwrite = readLine(target + " already exists. Replace it? (y/n): ");
+                if (!overwrite.equalsIgnoreCase("y") && !overwrite.equalsIgnoreCase("yes")) {
+                    System.out.println("Export cancelled.");
+                    return;
+                }
+            }
+            Path saved = rg.exportTextReport(summaryReport, fileName);
+            displayExportConfirmation(saved);
+
+        } catch (IllegalArgumentException e) {
+            displayErrorMessage(e.getMessage());
+        } catch (IOException e) {
+            displayErrorMessage("Could not write the report: " + e.getMessage());
+        }
     }
 
     // =====================================================================
@@ -584,12 +652,12 @@ public class CLIController {
 
     private void displayUserNotFoundMessage(String userId) {
         displayErrorMessage("No user with ID \"" + userId.trim()
-                + "\". Use option 8 to see all users.");
+                + "\". Use option 9 to see all users.");
     }
 
     private void displayGroupNotFoundMessage(String groupId) {
         displayErrorMessage("No group with ID \"" + groupId.trim()
-                + "\". Use option 8 to see all groups.");
+                + "\". Use option 9 to see all groups.");
     }
 
     private void displayDuplicateUserMessage(String userId) {
@@ -673,6 +741,30 @@ public class CLIController {
                     + "  (" + e.getSplitType().toLowerCase() + " split among "
                     + describeUsers(e.getParticipants()) + ")");
         }
+    }
+
+    private void displayFilteredExpenses(String category, List<Expense> filtered) {
+        System.out.println("Expenses in category \"" + category + "\":");
+        if (filtered.isEmpty()) {
+            System.out.println("  (none)");
+            return;
+        }
+        BigDecimal total = BigDecimal.ZERO;
+        for (Expense e : filtered) {
+            System.out.println("  " + e.getExpenseId() + "  " + e.getDescription()
+                    + "  " + money(e.getAmount()) + "  paid by " + e.getPayer().getName());
+            total = total.add(e.getAmount());
+        }
+        System.out.println("  Total: " + money(total) + " (" + filtered.size()
+                + (filtered.size() == 1 ? " expense)" : " expenses)"));
+    }
+
+    private void displaySummaryReport(String summaryReport) {
+        System.out.print(summaryReport);
+    }
+
+    private void displayExportConfirmation(Path file) {
+        System.out.println("Report saved to " + file.toAbsolutePath());
     }
 
     private String describeUsers(List<User> list) {
