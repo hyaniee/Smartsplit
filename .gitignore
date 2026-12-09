@@ -31,3 +31,7 @@ replay_pid*
 
 # macOS Finder files
 .DS_Store
+
+# Personal notes (kept locally, not shared)
+THINGS_I_NEED_TO_DO.md
+diagrams/CHANGES.md
