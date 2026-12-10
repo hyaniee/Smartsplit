@@ -186,5 +186,38 @@ Commit `2d05aaa`
 
 ---
 
+## 2026-12-09: Team Member 2: Graphical version (GUI)
+The command-line version still works (`java Main`). The new window version starts with `java GuiMain`. Both use the same `data/` folder, so they always show the same data.
+
+**New: `GuiMain`**: starts the window.
+
+**New: `SmartSplitGUI`** (the main window, the graphical version of `CLIController`)
+- Left: the list of groups (with member and expense counts) and the list of people.
+- Top: **New user**, **New group** (then offers to add members straight away) and **Load demo data**.
+- For the selected group: total spent, number of expenses and members, **Add members** (several at once) and **+ Add expense**, plus three tabs:
+  - **Expenses**: a table of all expenses with a category filter. Clicking a row shows exactly how that expense was split.
+  - **Balances & settle up**: each member's net balance (green = is owed, red = owes) and the suggested payments, with the note that the greedy method isn't guaranteed to find the minimum.
+  - **Summary report**: the `ReportGenerator` report, with **Export to text file...** (asks before replacing a file).
+- Uses the same classes as the CLI: `InputValidator`, `ExpenseFactory`, `DebtSimplificationStrategy` (Strategy pattern), `ReportGenerator`, `DemoDataInitializer` and `FileManager`. It saves after every change.
+
+**New: `ExpenseDialog`** (the "Add expense" window, seq 4)
+- Description, category (pick one used before or type a new one), amount, payer, who shares it (checkboxes) and the split type.
+- For exact and percentage splits, one box per person, and a running total ("Assigned 99.99% of 100% - 0.01% still to assign", green when it adds up).
+- A live preview of each person's share, built through `ExpenseFactory`, so it is exactly what will be saved (e.g. $10 at 33.33/33.33/33.34% = $3.33 / $3.33 / $3.34).
+- Problems are shown inside the window. Nothing typed is lost.
+
+**New: `UiStyle`**: the colours, fonts, rounded buttons and rounded boxes shared by the GUI classes (`CORNER_RADIUS` sets how round every box is, `BUTTON_RADIUS` every button).
+
+**Tested:** compiled with no warnings. Took screenshots of every tab and the expense window using the demo data. Checked that an empty form is refused with a message, and that a valid exact split is created and added to the group.
+
+**Changed: `diagrams/class_diagram.puml`**
+- New package "Graphical interface (GUI)" with `GuiMain`, `SmartSplitGUI`, `ExpenseDialog` and `UiStyle`, and their links to the existing classes. `SmartSplitGUI` uses the same helpers as `CLIController`; `ExpenseDialog` builds one expense through `ExpenseFactory` and adds it to its `Group`.
+- New package "Java Swing (library)" showing that `SmartSplitGUI` extends `JFrame` and `ExpenseDialog` extends `JDialog`.
+- The Factory and Strategy notes now mention the GUI classes too.
+- Only the structure is shown. Colours, fonts and the private layout methods are left out, so restyling the GUI doesn't change the diagram.
+- Checked by a script: every method and field listed for the 4 new classes exists in the code. Still not rendered (PlantUML isn't installed).
+
+---
+
 ## Still to do
 Next up: rendering the class diagram, updating seq 4, 7 and 8 and the use case diagram, and regenerating the diagram images.
