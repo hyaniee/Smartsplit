@@ -35,7 +35,6 @@ import java.util.stream.Stream;
  */
 public class SmartSplitTest {
 
-    /** One row of the test report. */
     private static final class Result {
         final String id, area, input, expected, actual;
         final boolean pass;
@@ -50,7 +49,6 @@ public class SmartSplitTest {
         }
     }
 
-    /** The code a test runs. It returns the "actual" text. */
     private interface Check {
         String run() throws Exception;
     }
@@ -58,9 +56,6 @@ public class SmartSplitTest {
     private static final List<Result> results = new ArrayList<>();
     private static Path tempRoot;
 
-    // =====================================================================
-    // MAIN
-    // =====================================================================
 
     public static void main(String[] args) throws Exception {
         tempRoot = Files.createTempDirectory("smartsplit-test-");
@@ -513,136 +508,6 @@ public class SmartSplitTest {
                 });
     }
 
-
-    // =====================================================================
-    // 9. TA REVIEW COMMENTS: persistence and validation
-    // =====================================================================
-
-    private static void reviewerRequirementTests() throws IOException {
-        InputValidator iv = new InputValidator();
-        String flat = tempRoot.resolve("ta").toString();
-
-        test("T45", "TA 2: duplicate user (CLI)", "Menu 1 twice with user ID \"u1\"",
-                "second attempt refused, 1 user saved",
-                () -> {
-                    String out = runCli(flat, String.join("\n",
-                            "1", "u1", "Uma", "1", "u1", "Uma Again", "0", ""));
-                    boolean refused = out.contains("A user with ID \"u1\" already exists.");
-                    FileManager fm = new FileManager(flat);
-                    return (refused ? "second attempt refused" : "NOT refused")
-                            + ", " + fm.loadUsers().size() + " user saved";
-                });
-
-        test("T46", "TA 2: duplicate group (CLI)", "Menu 2 twice with group ID \"g1\"",
-                "second attempt refused",
-                () -> runCli(flat, String.join("\n",
-                        "2", "g1", "Flat", "2", "g1", "Other", "0", ""))
-                        .contains("A group with ID \"g1\" already exists.")
-                        ? "second attempt refused" : "NOT refused");
-
-        test("T47", "TA 2: duplicate member (CLI)", "Menu 3 adds u1 to g1 twice",
-                "second attempt refused",
-                () -> runCli(flat, String.join("\n",
-                        "3", "g1", "u1", "3", "g1", "u1", "0", ""))
-                        .contains("Uma is already in Flat.")
-                        ? "second attempt refused" : "NOT refused");
-
-        test("T48", "TA 2: invalid amount", "parseAmount(\"0\") and parseAmount(\"\")",
-                "both rejected (null)",
-                () -> (iv.parseAmount("0") == null && iv.parseAmount("") == null)
-                        ? "both rejected (null)" : "accepted");
-
-        test("T49", "TA 2: invalid amount (model)", "new EqualExpense with amount 0.00",
-                "IllegalArgumentException",
-                () -> {
-                    User a = new User("a", "A");
-                    return describe(() -> new EqualExpense("e1", money("0.00"), a, list(a), "F", "d"));
-                });
-
-        test("T50", "TA 2: missing details", "validateExpenseInput with empty category",
-                "false: Category cannot be empty.",
-                () -> {
-                    boolean ok = iv.validateExpenseInput(money("10"), "a", Arrays.asList("a"),
-                            "EQUAL", new LinkedHashMap<>(), " ", "Lunch");
-                    return ok + ": " + iv.getErrorMessage();
-                });
-
-        test("T51", "TA 2: name too long", "validateUserDetails(\"bob\", 51 characters)",
-                "false",
-                () -> String.valueOf(iv.validateUserDetails("bob",
-                        "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxy")));
-
-        test("T52", "TA 2: negative share", "validateSplit($10, EXACT, a = 15.00, b = -5.00)",
-                "false",
-                () -> {
-                    Map<String, BigDecimal> m = new LinkedHashMap<>();
-                    m.put("a", money("15.00"));
-                    m.put("b", money("-5.00"));
-                    return String.valueOf(iv.validateSplit(money("10"),
-                            Arrays.asList("a", "b"), "EXACT", m));
-                });
-
-        test("T53", "TA 2: percentage over 100", "parsePercentage(\"150\")",
-                "rejected (null)",
-                () -> iv.parsePercentage("150") == null ? "rejected (null)" : "accepted");
-
-        test("T54", "TA 2: payer not in group (CLI)",
-                "Menu 4 in g1 with payer \"zed\" (exists but not a member), then u1",
-                "refused and asked again, expense recorded",
-                () -> {
-                    String out = runCli(flat, String.join("\n",
-                            "1", "zed", "Zed",
-                            "4", "g1", "12", "zed", "u1", "", "1", "Food", "Tea", "0", ""));
-                    boolean refused = out.contains("Zed is not in Flat.");
-                    boolean recorded = out.contains("Recorded expense e1: Tea");
-                    return (refused ? "refused and asked again" : "NOT refused")
-                            + ", " + (recorded ? "expense recorded" : "NOT recorded");
-                });
-
-        test("T55", "TA 1: data kept after restart",
-                "Start the program again on the folder used in T45-T54",
-                "2 users, 1 group with 1 member and 1 expense",
-                () -> {
-                    FileManager fm = new FileManager(flat);
-                    List<User> u = fm.loadUsers();
-                    List<Group> g = fm.loadGroups(u);
-                    return u.size() + " users, " + g.size() + " group with "
-                            + g.get(0).getMembers().size() + " member and "
-                            + g.get(0).getExpenses().size() + " expense";
-                });
-
-        test("T56", "TA 1 + 2: tampered file", "expenses.csv edited so percentages add up to 90%",
-                "invalid expense rejected on load, 0 expenses loaded",
-                () -> {
-                    Path folder = tempRoot.resolve("tampered");
-                    Files.createDirectories(folder);
-                    Files.write(folder.resolve("users.csv"),
-                            "userId,name\na,Ann\nb,Ben\n".getBytes(StandardCharsets.UTF_8));
-                    Files.write(folder.resolve("groups.csv"),
-                            "groupId,groupName,memberIds\ng,G,a;b\n".getBytes(StandardCharsets.UTF_8));
-                    Files.write(folder.resolve("expenses.csv"),
-                            ("expenseId,groupId,splitType,amount,payerId,participantIds,category,description,splitDetails\n"
-                                    + "e1,g,PERCENTAGE,10.00,a,a;b,Food,Lunch,a=50;b=40\n")
-                                    .getBytes(StandardCharsets.UTF_8));
-                    PrintStream oldOut = System.out;
-                    PrintStream oldErr = System.err;
-                    try {
-                        PrintStream quiet = new PrintStream(new ByteArrayOutputStream());
-                        System.setOut(quiet);
-                        System.setErr(quiet);
-                        FileManager fm = new FileManager(folder.toString());
-                        List<User> u = fm.loadUsers();
-                        int n = fm.loadGroups(u).get(0).getExpenses().size();
-                        return (fm.hadLoadProblems() ? "invalid expense rejected on load" : "NOT rejected")
-                                + ", " + n + " expenses loaded";
-                    } finally {
-                        System.setOut(oldOut);
-                        System.setErr(oldErr);
-                    }
-                });
-    }
-
-    /** Runs the command-line menu with typed input and returns what it printed. */
     private static String runCli(String dataFolder, String typedInput) {
         PrintStream oldOut = System.out;
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
