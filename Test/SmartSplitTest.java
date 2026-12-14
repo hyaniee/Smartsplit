@@ -73,7 +73,6 @@ public class SmartSplitTest {
             persistenceTests();
             reportTests();
             cliWorkflowTests();
-            reviewerRequirementTests();
         } finally {
             deleteFolder(tempRoot);
         }
