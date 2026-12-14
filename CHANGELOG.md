@@ -219,5 +219,14 @@ The command-line version still works (`java Main`). The new window version start
 
 ---
 
-## Still to do
-Next up: rendering the class diagram, updating seq 4, 7 and 8 and the use case diagram, and regenerating the diagram images.
+## 2026-12-13: Team Member 2: Project report updated
+Added `SmartSplit_Project_Report_updated.docx`, an updated copy of Member 1's report, and `Project Report Structure.pdf` (the required report structure).
+
+**Changes to the report**
+- Section 1.1 shortened to fit on one page (same points, shorter wording).
+- Class diagram: figures renumbered to 12, 13 and 14 (there was no Figure 13 before), the intro paragraph now explains the three parts, and it points to `diagrams/drawio` and `diagrams/pictures` instead of a single `class_diagram.drawio`. Table 2 now says "See Figure 12" for the design patterns.
+- Testing: section 3.3, Appendix A and Appendix C now point to the `Test` folder. The test command is now `javac -d test-out *.java Test/SmartSplitTest.java`, then `java -cp test-out SmartSplitTest` (44 of 44 passed).
+- Appendix B: all 8 GUI checks run on the real window starting from an empty data folder. All passed. Added a screenshot of each (Figures 15-22).
+- Table of Work: Conclusion marked for Student 2.
+
+**Still to do in Word:** update the table of contents (right-click it, then Update Field).
